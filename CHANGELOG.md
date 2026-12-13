@@ -7,7 +7,11 @@
 
 ## [未发布]
 
-（暂无）
+### 变更
+
+- **发布时同时上 GitHub Packages**：新增 `.github/workflows/gh-packages.yml`（`workflow_dispatch` 或发布
+  release 时触发），把同一份包以 `@LUgABeEEE/dsh-duck-fleet` 发到 `npm.pkg.github.com`。作用域只在 runner
+  上临时改 `name`，仓库的 `package.json` 不动；同版本已存在则跳过。
 
 ## [0.5.1] — 2026-12-13
 
