@@ -1,0 +1,50 @@
+name: publish to GitHub Packages
+
+# 同一个包除了 npmjs，再发一份到 GitHub Packages（github.com/LUgABeEEE?tab=packages）。
+# GitHub Packages 的 npm 只收「带作用域」的包名，所以只在 runner 上把 name 改成
+# @<owner>/<原名>，仓库里的 package.json 一个字都不动；scope 里的 owner 必须保持真实大小写
+#（`LUgABeEEE`）—— 全小写会被 GitHub Packages 以 403 owner not found 拒绝，所以这里一律从
+# `GITHUB_REPOSITORY_OWNER` 取，不写字面量。
+# 只在手动触发或发布 release 时跑，平时不占 CI。
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+
+      - name: Publish scoped copy
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          base=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          scoped="@${GITHUB_REPOSITORY_OWNER}/${base##*/}"
+          echo "→ ${scoped}@${version}"
+          npm pkg set "name=$scoped"
+          npm pkg set "repository.url=https://github.com/${GITHUB_REPOSITORY}"
+          npm pkg delete publishConfig.registry || true
+          echo "registry: $(npm config get registry)"
+          if npm view "$scoped@$version" version >/dev/null 2>&1; then
+            echo "::notice::${scoped}@${version} 已在 GitHub Packages 上，跳过"
+            exit 0
+          fi
+          # `--ignore-scripts` 是这个包相对模板的唯一差别：本包的 `prepublishOnly` 要跑
+          # `node test/run.mjs`，而其中 verify-setup / verify-tool-schemas 需要本机的 DSH 安装
+          # （找不到应用会直接抛错），缺 ssh 的 runner 上环境类断言也必然失败。那套回归在有 DSH 的
+          # 机器上是全绿门禁；发布这里只做「打包 + 上传」，不把宿主相关的测试搬进 runner。
+          npm publish --registry https://npm.pkg.github.com --ignore-scripts
