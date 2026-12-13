@@ -7,11 +7,32 @@
 
 ## [未发布]
 
+（暂无）
+
+## [0.5.2] — 2026-12-13
+
+### 修复
+
+- **在 DSH 0.3.0 上整包被跳过**：0.5.1 的 manifest 没有自己的 `engines.dsh`，兼容闸门于是回落到
+  peerDependencies 的 `^0.2.0-rc.2` 区间，0.3.0-rc.1 不满足 ⇒ 载入时把整个 bundle 丢掉，只往 stderr
+  打一行 `skipping profile bundle`：工具、设置页、ACP provider 全都不出现，界面上看不出原因。
+  现在补上 `engines.dsh: ">=0.2.0-rc.1 <0.4.0"`（own `engines.dsh` 存在时 peer 不参与该判定），
+  5 个 `@deepseek-ai/dsh-*` peer 放宽为 `^0.2.0-rc.2 || ^0.3.0-rc.1`，并删掉 0.3.0 里已不存在的
+  `@deepseek-ai/dsh-client-runtime`（它只是 optional peer，删掉不减少能力）。
+  **诚实记录：GitHub Packages 上的 `@LUgABeEEE/dsh-duck-fleet@0.5.1` 发的是修复前的 manifest**，
+  0.3.0 用户装 0.5.1 仍会被整包跳过，请用 0.5.2。npmjs 上的 `dsh-duck-fleet` 由上游 `new-sailfish`
+  维护，本版没有发到 npmjs。
+  - 新增 `test/verify-manifest.mjs`（14 条断言）：把两种失效形态做成断言 —— 完全没有 `engines.dsh`、
+    或某个 dsh peer 区间容不下 0.3.x。做过反向验证：把 manifest 退回 0.5.1 的写法会报 3 条 FAIL。
+
 ### 变更
 
 - **发布时同时上 GitHub Packages**：新增 `.github/workflows/gh-packages.yml`（`workflow_dispatch` 或发布
   release 时触发），把同一份包以 `@LUgABeEEE/dsh-duck-fleet` 发到 `npm.pkg.github.com`。作用域只在 runner
   上临时改 `name`，仓库的 `package.json` 不动；同版本已存在则跳过。
+- **镜像的存在性检查显式点名 registry**：runner 上 `npm config get registry` 仍是 `registry.npmjs.org`
+  （setup-node 的 `registry-url` 不覆盖默认值），裸 `npm view` 查不到带作用域的包名，重跑时会绕过跳过
+  分支直接撞 `E409`。现在 `npm view` 与 `npm publish` 都用同一个 `$gpr`。
 
 ## [0.5.1] — 2026-12-13
 
