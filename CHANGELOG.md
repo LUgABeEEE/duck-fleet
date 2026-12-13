@@ -7,9 +7,23 @@
 
 ## [未发布]
 
+（暂无）
+
+## [0.5.1] — 2026-12-13
+
+> 本版由 lugabeeee 维护的分支发布（上游 `new-sailfish/duck-fleet` 自 2026-10-27 起停更，
+> 其 issue #1「pass prompt/parent at the top level」至今未回应）。
+
 ### 修复
 
-- 宿主提供 `startActivation(spec)` 时，派活一律报 `Cannot read properties of undefined (reading 'id')`；现在能正常派活。
+- **宿主提供 `startActivation(spec)` 时派活必然失败**：报 `Cannot read properties of undefined (reading 'id')`。
+  根因是 `lib/plugin.js` 的 `subagentStartFacade` 仍按旧形状把 `prompt` / `parent` 塞进 `request`，
+  而 `@deepseek-ai/dsh-subagent >= 0.2.1` 要求它们位于 activation spec 顶层。现同时兼容两种宿主形状。
+
+### 新增
+
+- **SER8 本机的红线授权层**：在派活前置词里加入本机（SER8）的授权边界说明，
+  使远端 agent 在收到任务时就明确哪些操作需要先取得用户同意。
 
 ## [0.5.0] — 2026-10-26
 
