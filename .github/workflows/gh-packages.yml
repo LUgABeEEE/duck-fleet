@@ -36,15 +36,20 @@ jobs:
           scoped="@${GITHUB_REPOSITORY_OWNER}/${base##*/}"
           echo "→ ${scoped}@${version}"
           npm pkg set "name=$scoped"
-          npm pkg set "repository.url=https://github.com/${GITHUB_REPOSITORY}"
+          npm pkg set "repository.url=git+https://github.com/${GITHUB_REPOSITORY}.git"
           npm pkg delete publishConfig.registry || true
           echo "registry: $(npm config get registry)"
-          if npm view "$scoped@$version" version >/dev/null 2>&1; then
+          # 存在性检查必须显式点名 GitHub Packages 的 registry：setup-node 在 runner 上并没有把默认
+          # registry 改成 npm.pkg.github.com（`npm config get registry` 仍是 registry.npmjs.org），
+          # 不带 --registry 的 view 会去 npmjs.org 查一个并不存在的 scoped 包、必然查不到，
+          # 于是重跑时跳过分支失效、直接撞 E409「Cannot publish over existing version」。
+          gpr=https://npm.pkg.github.com
+          if npm view "$scoped@$version" version --registry "$gpr" >/dev/null 2>&1; then
             echo "::notice::${scoped}@${version} 已在 GitHub Packages 上，跳过"
             exit 0
           fi
-          # `--ignore-scripts` 是这个包相对模板的唯一差别：本包的 `prepublishOnly` 要跑
+          # `--ignore-scripts`：本包（模板那个没有）的 `prepublishOnly` 要跑
           # `node test/run.mjs`，而其中 verify-setup / verify-tool-schemas 需要本机的 DSH 安装
           # （找不到应用会直接抛错），缺 ssh 的 runner 上环境类断言也必然失败。那套回归在有 DSH 的
           # 机器上是全绿门禁；发布这里只做「打包 + 上传」，不把宿主相关的测试搬进 runner。
-          npm publish --registry https://npm.pkg.github.com --ignore-scripts
+          npm publish --registry "$gpr" --ignore-scripts
