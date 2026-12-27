@@ -1,6 +1,6 @@
 {
   "name": "dsh-duck-fleet",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "DuckFleet: one flock of machines, one command. Add a machine once and its ACP delegation tool appears — drive one, several, or all of them from natural language. ／ 鸭群：一群机器，一声令下。添加一台机器即自动获得它的派活工具，用自然语言让某个／某几个／全部机器干活。",
   "type": "module",
   "license": "MIT",
@@ -69,14 +69,14 @@
   },
   "engines": {
     "node": "^22.19.0 || >=24",
-    "dsh": ">=0.2.0-rc.1 <0.4.0"
+    "dsh": ">=0.2.0-rc.1 <0.5.0-0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
-    "@deepseek-ai/dsh-client-locale": "^0.2.0-rc.2 || ^0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-settings": "^0.2.0-rc.2 || ^0.3.0-rc.1",
-    "@deepseek-ai/dsh-subagent": "^0.2.0-rc.2 || ^0.3.0-rc.1",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "^0.2.0-rc.2 || ^0.3.0-rc.1 || ^0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.2.0-rc.2 || ^0.3.0-rc.1 || ^0.4.0-alpha.1",
+    "@deepseek-ai/dsh-subagent": "^0.2.0-rc.2 || ^0.3.0-rc.1 || ^0.4.0-alpha.1",
+    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2 || ^0.3.0-rc.1 || ^0.4.0-alpha.1",
     "react": "^18.2.0"
   },
   "peerDependenciesMeta": {

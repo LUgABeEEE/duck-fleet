@@ -8,7 +8,8 @@
 //
 // So the two failure shapes are asserted here rather than rediscovered after an upgrade:
 //   1. no `engines.dsh` at all;
-//   2. a `@deepseek-ai/dsh-*` peer range that cannot admit a 0.3.x runtime (`^0.2.x`, `<0.3.0`, `~0.2.x`).
+//   2. a `@deepseek-ai/dsh-*` peer range that cannot admit a 0.3.x or 0.4.x runtime
+//      (`^0.2.x`, `<0.3.0`, `~0.2.x`, or a range that stops before 0.4).
 //
 // Everything else below is structural: what the package promises to ship, and the Loader row it must match.
 import { existsSync, readFileSync } from 'node:fs';
@@ -41,7 +42,9 @@ check('engines.dsh is not a workspace range', typeof enginesDsh === 'string' && 
 // names no version at all (`*`, `>=4`) is wide enough to admit 0.3 and is left alone.
 const dshPeers = Object.entries(manifest.peerDependencies ?? {}).filter(([name]) => name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-'));
 const admits03 = (range) => /0\.3\./.test(String(range)) || /^(\*|x|>=)/i.test(String(range).trim());
+const admits04 = (range) => /0\.4\./.test(String(range)) || /^(\*|x|>=)/i.test(String(range).trim());
 check('every dsh peer can admit a 0.3.x runtime', dshPeers.every(([, range]) => admits03(range)), JSON.stringify(dshPeers));
+check('every dsh peer can admit a 0.4.x runtime', dshPeers.every(([, range]) => admits04(range)), JSON.stringify(dshPeers));
 check('no dsh peer caps below 0.3', dshPeers.every(([, range]) => !/<\s*0\.3\.[0-9]/.test(String(range))), JSON.stringify(dshPeers));
 
 console.log('\nthe package it promises to ship:');
